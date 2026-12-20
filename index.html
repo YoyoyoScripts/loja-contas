@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loja de Contas — Vitrine</title>
+<style>
+  :root {
+    --bg-0: #050b18;
+    --bg-1: #081426;
+    --bg-2: #0c1f3a;
+    --panel: #0e2442;
+    --panel-2: #123055;
+    --line: #1b4678;
+    --blue: #2f8cff;
+    --blue-2: #5cb2ff;
+    --blue-glow: #7cc4ff;
+    --text: #eaf3ff;
+    --muted: #8fb0d6;
+    --ok: #35d07f;
+    --warn: #ffb547;
+    --danger: #ff5c72;
+    --radius: 18px;
+    --shadow: 0 18px 50px rgba(0, 0, 0, .55);
+    --font: 'Segoe UI', Roboto, Inter, system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: var(--font);
+    color: var(--text);
+    background:
+      radial-gradient(1100px 520px at 12% -10%, rgba(47,140,255,.20), transparent 60%),
+      radial-gradient(900px 480px at 92% 0%, rgba(92,178,255,.14), transparent 60%),
+      linear-gradient(180deg, var(--bg-0), var(--bg-1) 45%, #040914 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* ---------- Topbar ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; padding: 14px 28px;
+    background: rgba(5, 11, 24, .72);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(47, 140, 255, .16);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .brand-dot {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--blue), var(--blue-glow));
+    box-shadow: 0 0 26px rgba(92,178,255,.55);
+    display: grid; place-items: center; font-weight: 800; color: #04122a;
+  }
+  .brand-name { font-weight: 800; letter-spacing: .5px; font-size: 18px; }
+  .brand-sub { font-size: 11px; color: var(--muted); letter-spacing: 1.6px; text-transform: uppercase; }
+  .nav { display: flex; align-items: center; gap: 10px; }
+  .nav-pill {
+    padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    color: var(--muted); border: 1px solid transparent; transition: .2s;
+  }
+  .nav-pill:hover { color: var(--text); border-color: var(--line); background: rgba(47,140,255,.08); }
+  .nav-pill.active { color: #04122a; background: linear-gradient(135deg, var(--blue), var(--blue-glow)); }
+
+  /* ---------- Container ---------- */
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 34px 24px 120px; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative; padding: 34px 34px 30px; margin-bottom: 34px;
+    border-radius: 26px; border: 1px solid rgba(47,140,255,.22);
+    background:
+      radial-gradient(600px 220px at 85% 20%, rgba(92,178,255,.20), transparent 60%),
+      linear-gradient(135deg, rgba(18,48,85,.92), rgba(8,20,38,.94));
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .hero::after {
+    content: ""; position: absolute; inset: -40% -10%;
+    background: conic-gradient(from 180deg, transparent, rgba(92,178,255,.10), transparent 45%);
+    animation: sheen 12s linear infinite; pointer-events: none;
+  }
+  @keyframes sheen { to { transform: rotate(360deg); } }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    letter-spacing: 1.4px; text-transform: uppercase;
+    color: var(--blue-2); border: 1px solid rgba(92,178,255,.35);
+    background: rgba(47,140,255,.10); margin-bottom: 18px;
+  }
+  .hero-badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+  .hero h1 { font-size: clamp(28px, 4.4vw, 46px); line-height: 1.08; letter-spacing: -.8px; max-width: 720px; }
+  .hero h1 span {
+    background: linear-gradient(90deg, var(--blue-2), var(--blue-glow));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p { margin-top: 14px; max-width: 620px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 26px; margin-top: 26px; }
+  .stat b { display: block; font-size: 22px; color: var(--text); }
+  .stat span { font-size: 11px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--muted); }
+
+  /* ---------- Filtros ---------- */
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    margin-bottom: 24px;
+  }
+  .search {
+    flex: 1 1 260px; display: flex; align-items: center; gap: 10px;
+    padding: 11px 16px; border-radius: 999px;
+    background: rgba(14,36,66,.7); border: 1px solid var(--line);
+    transition: .2s;
+  }
+  .search:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(47,140,255,.18); }
+  .search input {
+    flex: 1; background: transparent; border: 0; outline: 0; color: var(--text);
+    font-size: 14px; font-family: inherit;
+  }
+  .search input::placeholder { color: var(--muted); }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    padding: 9px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    color: var(--muted); border: 1px solid var(--line); background: rgba(14,36,66,.5);
+    cursor: pointer; transition: .18s; font-family: inherit;
+  }
+  .chip:hover { color: var(--text); border-color: var(--blue); }
+  .chip.active {
+    color: #04122a; border-color: transparent;
+    background: linear-gradient(135deg, var(--blue), var(--blue-glow));
+  }
+
+  /* ---------- Grid de contas ---------- */
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+    gap: 22px;
+  }
+  .card {
+    position: relative; display: flex; flex-direction: column;
+    border-radius: var(--radius); overflow: hidden; cursor: pointer;
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid rgba(47,140,255,.20);
+    box-shadow: 0 12px 34px rgba(0,0,0,.42);
+    transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s, border-color .22s;
+  }
+  .card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(92,178,255,.55);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, .55), 0 0 0 1px rgba(92,178,255,.25);
+  }
+  .card-thumb {
+    position: relative; aspect-ratio: 16 / 10; overflow: hidden;
+    background: radial-gradient(circle at 30% 20%, #1c4f8a, #081426 75%);
+  }
+  .card-thumb img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform .5s cubic-bezier(.2,.8,.2,1);
+  }
+  .card:hover .card-thumb img { transform: scale(1.07); }
+  .tag {
+    position: absolute; top: 12px; left: 12px;
+    padding: 5px 10px; border-radius: 8px; font-size: 10.5px; font-weight: 800;
+    letter-spacing: 1px; text-transform: uppercase; color: #04122a;
+    background: linear-gradient(135deg, var(--blue-2), var(--blue-glow));
+    box-shadow: 0 6px 18px rgba(47,140,255,.45);
+  }
+  .tag.hot { background: linear-gradient(135deg, #ff9a4d, #ff5c72); color: #2a0508; }
+  .fav {
+    position: absolute; top: 10px; right: 10px; width: 32px; height: 32px;
+    border-radius: 50%; border: 1px solid rgba(255,255,255,.18);
+    background: rgba(5,11,24,.55); backdrop-filter: blur(6px);
+    display: grid; place-items: center; color: var(--muted); cursor: pointer;
+    transition: .18s; font-size: 14px;
+  }
+  .fav:hover, .fav.on { color: #ff6b8a; border-color: rgba(255,107,138,.6); transform: scale(1.06); }
+
+  .card-body { padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .card-cat { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--blue-2); font-weight: 700; }
+  .card-title { font-size: 17px; font-weight: 700; line-height: 1.25; }
+  .card-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; min-height: 36px; }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+  .price { font-size: 20px; font-weight: 800; color: var(--blue-glow); }
+  .price small { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .btn {
+    padding: 9px 16px; border-radius: 10px; border: 0; cursor: pointer;
+    font-family: inherit; font-size: 12.5px; font-weight: 700; color: #04122a;
+    background: linear-gradient(135deg, var(--blue), var(--blue-glow));
+    transition: .18s; box-shadow: 0 8px 20px rgba(47,140,255,.35);
+  }
+  .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn.ghost {
+    background: transparent; color: var(--blue-2); border: 1px solid var(--line); box-shadow: none;
+  }
+  .btn.ghost:hover { border-color: var(--blue); color: var(--text); }
+
+  /* ---------- Página da conta (detalhe) ---------- */
+  .detail-view { display: none; }
+  .detail-view.active { display: block; animation: fadeUp .32s cubic-bezier(.2,.8,.2,1); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  .back-link {
+    display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px;
+    font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
+    padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line);
+    background: rgba(14,36,66,.5); transition: .18s; border-width: 1px; font-family: inherit;
+  }
+  .back-link:hover { color: var(--text); border-color: var(--blue); }
+
+  .detail-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 26px; }
+  @media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }
+
+  .gallery {
+    border-radius: 22px; overflow: hidden; border: 1px solid rgba(47,140,255,.22);
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    box-shadow: var(--shadow);
+  }
+  .gallery-main {
+    aspect-ratio: 16 / 10; background: radial-gradient(circle at 30% 20%, #1c4f8a, #081426 75%);
+    position: relative; overflow: hidden;
+  }
+  .gallery-main img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    animation: fadeIn .3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .gallery-thumbs {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px;
+  }
+  .gallery-thumbs img {
+    width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 10px;
+    cursor: pointer; opacity: .62; border: 2px solid transparent; transition: .18s;
+  }
+  .gallery-thumbs img:hover, .gallery-thumbs img.active {
+    opacity: 1; border-color: var(--blue);
+    box-shadow: 0 0 18px rgba(47,140,255,.5);
+  }
+
+  .info-panel {
+    border-radius: 22px; padding: 24px; border: 1px solid rgba(47,140,255,.22);
+    background: linear-gradient(180deg, rgba(18,48,85,.95), rgba(10,25,46,.95));
+    box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 16px;
+  }
+  .info-cat { font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--blue-2); font-weight: 700; }
+  .info-title { font-size: 26px; line-height: 1.15; letter-spacing: -.4px; }
+  .info-price { font-size: 32px; font-weight: 800; color: var(--blue-glow); }
+  .info-price small { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .info-desc { color: var(--muted); font-size: 14px; line-height: 1.65; }
+
+  .spec-list { display: grid; gap: 8px; }
+  .spec {
+    display: flex; justify-content: space-between; gap: 12px; padding: 11px 14px;
+    border-radius: 12px; background: rgba(5,11,24,.45); border: 1px solid rgba(47,140,255,.14);
+    font-size: 13px;
+  }
+  .spec span { color: var(--muted); }
+  .spec b { color: var(--text); text-align: right; }
+
+  .detail-actions { display: flex; gap: 10px; margin-top: auto; }
+  .detail-actions .btn { flex: 1; padding: 13px 18px; font-size: 13.5px; }
+
+  .trust-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .trust {
+    display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--muted);
+    padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line);
+    background: rgba(14,36,66,.4);
+  }
+  .trust i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+
+  /* ---------- Bolinha de suporte ---------- */
+  .support-fab {
+    position: fixed; right: 26px; bottom: 26px; z-index: 60;
+    width: 62px; height: 62px; border-radius: 50%; border: 0; cursor: pointer;
+    background: linear-gradient(135deg, var(--blue), var(--blue-glow));
+    box-shadow: 0 12px 34px rgba(47,140,255,.55), 0 0 0 0 rgba(92,178,255,.5);
+    display: grid; place-items: center; color: #04122a;
+    animation: pulse 2.4s infinite;
+    transition: transform .18s;
+  }
+  .support-fab:hover { transform: scale(1.08); }
+  .support-fab svg { width: 26px; height: 26px; fill: currentColor; }
+  @keyframes pulse {
+    0% { box-shadow: 0 12px 34px rgba(47,140,255,.55), 0 0 0 0 rgba(92,178,255,.45); }
+    70% { box-shadow: 0 12px 34px rgba(47,140,255,.55), 0 0 0 18px rgba(92,178,255,0); }
+    100% { box-shadow: 0 12px 34px rgba(47,140,255,.55), 0 0 0 0 rgba(92,178,255,0); }
+  }
+  .support-label {
+    position: fixed; right: 96px; bottom: 42px; z-index: 59;
+    padding: 8px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+    color: var(--text); background: rgba(10,25,46,.92);
+    border: 1px solid rgba(47,140,255,.3); backdrop-filter: blur(8px);
+    opacity: 0; transform: translateX(8px); transition: .2s; pointer-events: none;
+  }
+  .support-fab:hover + .support-label, .support-fab:focus + .support-label {
+    opacity: 1; transform: none;
+  }
+
+  /* ---------- Modal de suporte ---------- */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 80; display: none;
+    background: rgba(2, 6, 14, .72); backdrop-filter: blur(6px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; animation: fadeIn .2s ease; }
+  .modal {
+    width: 100%; max-width: 420px; border-radius: 22px; padding: 26px;
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid rgba(47,140,255,.3); box-shadow: var(--shadow);
+    animation: fadeUp .25s cubic-bezier(.2,.8,.2,1);
+  }
+  .modal h3 { font-size: 20px; margin-bottom: 6px; }
+  .modal p { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 18px; }
+  .contact-box {
+    display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+    border-radius: 14px; background: rgba(5,11,24,.55);
+    border: 1px solid rgba(47,140,255,.25); margin-bottom: 12px;
+    cursor: pointer; transition: .18s;
+  }
+  .contact-box:hover { border-color: var(--blue); background: rgba(47,140,255,.10); }
+  .contact-box .ic {
+    width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--blue), var(--blue-glow)); color: #04122a; flex: 0 0 auto;
+  }
+  .contact-box .ic svg { width: 19px; height: 19px; fill: currentColor; }
+  .contact-box b { display: block; font-size: 14px; }
+  .contact-box span { font-size: 12px; color: var(--muted); }
+  .modal-close {
+    width: 100%; margin-top: 8px; padding: 12px; border-radius: 12px;
+    border: 1px solid var(--line); background: transparent; color: var(--muted);
+    font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .modal-close:hover { color: var(--text); border-color: var(--blue); }
+
+  /* ---------- Empty ---------- */
+  .empty {
+    grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--muted);
+  }
+  .empty b { display: block; color: var(--text); font-size: 18px; margin-bottom: 6px; }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    margin-top: 50px; padding-top: 24px; border-top: 1px solid rgba(47,140,255,.14);
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;
+    font-size: 12px; color: var(--muted);
+  }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 30px; transform: translate(-50%, 20px);
+    padding: 12px 20px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    background: rgba(10,25,46,.96); border: 1px solid rgba(47,140,255,.4);
+    color: var(--text); box-shadow: var(--shadow); opacity: 0; pointer-events: none;
+    transition: .25s; z-index: 90;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 640px) {
+    .topbar { padding: 12px 16px; }
+    .wrap { padding: 22px 16px 110px; }
+    .hero { padding: 24px 20px; }
+    .support-fab { right: 16px; bottom: 16px; width: 56px; height: 56px; }
+    .support-label { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= TOPBAR ================= -->
+<header class="topbar">
+  <div class="brand" onclick="showCatalog()">
+    <div class="brand-dot">B</div>
+    <div>
+      <div class="brand-name">BlueMarket</div>
+      <div class="brand-sub">Contas verificadas</div>
+    </div>
+  </div>
+  <nav class="nav">
+    <a class="nav-pill active" id="navCatalog" onclick="showCatalog()">Vitrine</a>
+    <a class="nav-pill" onclick="openSupport()">Suporte</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= CATÁLOGO ================= -->
+  <section id="catalogView">
+    <div class="hero">
+      <div class="hero-badge"><i></i> Estoque atualizado hoje</div>
+      <h1>Contas selecionadas, <span>entrega imediata</span> e suporte de verdade.</h1>
+      <p>Escolha uma conta abaixo, veja todas as fotos, detalhes e specs antes de comprar. Atendimento direto pelo suporte no canto da tela.</p>
+      <div class="hero-stats">
+        <div class="stat"><b id="statCount">0</b><span>Contas disponíveis</span></div>
+        <div class="stat"><b>24h</b><span>Resposta do suporte</span></div>
+        <div class="stat"><b>100%</b><span>Contas verificadas</span></div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8fb0d6" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="searchInput" type="text" placeholder="Buscar conta, jogo ou categoria...">
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- ================= DETALHE ================= -->
+  <section id="detailView" class="detail-view">
+    <button class="back-link" onclick="showCatalog()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+      Voltar para a vitrine
+    </button>
+
+    <div class="detail-grid">
+      <div class="gallery">
+        <div class="gallery-main"><img id="detailMainImg" alt=""></div>
+        <div class="gallery-thumbs" id="detailThumbs"></div>
+      </div>
+
+      <aside class="info-panel">
+        <div class="info-cat" id="detailCat"></div>
+        <h2 class="info-title" id="detailTitle"></h2>
+        <div class="info-price" id="detailPrice"></div>
+        <p class="info-desc" id="detailDesc"></p>
+        <div class="spec-list" id="detailSpecs"></div>
+        <div class="trust-row">
+          <div class="trust"><i></i> Verificada</div>
+          <div class="trust"><i></i> Entrega imediata</div>
+          <div class="trust"><i></i> Suporte 24h</div>
+        </div>
+        <div class="detail-actions">
+          <button class="btn" onclick="openSupport()">Comprar pelo suporte</button>
+          <button class="btn ghost" onclick="toast('Conta adicionada aos favoritos')">Favoritar</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>BlueMarket — vitrine demonstrativa</span>
+    <span>Fotos e especificações de exemplo • edite o array ACCOUNTS no arquivo</span>
+  </footer>
+</main>
+
+<!-- ================= SUPORTE (FAB) ================= -->
+<button class="support-fab" onclick="openSupport()" aria-label="Suporte">
+  <svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+</button>
+<div class="support-label">Falar com o suporte</div>
+
+<!-- ================= MODAL SUPORTE ================= -->
+<div class="modal-backdrop" id="supportModal">
+  <div class="modal">
+    <h3>Suporte BlueMarket</h3>
+    <p>Chame no contato abaixo para comprar, tirar dúvidas ou solicitar a conta. Respondemos rápido.</p>
+
+    <div class="contact-box" onclick="copyContact('+55 11 99999-0000')">
+      <div class="ic">
+        <svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+      </div>
+      <div>
+        <b>Telefone / WhatsApp</b>
+        <span>+55 11 99999-0000</span>
+      </div>
+    </div>
+
+    <div class="contact-box" onclick="copyContact('@bluemarket_suporte')">
+      <div class="ic">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm4.5-5.5c-.2-.1-1.3-.6-1.5-.7-.2-.1-.4-.1-.5.1-.2.2-.6.7-.7.9-.1.1-.3.2-.5.1-1.5-.6-2.7-1.8-3.3-3.3-.1-.2 0-.4.1-.5.2-.2.7-.6.9-.8.1-.2.2-.3.1-.5-.1-.2-.6-1.3-.7-1.5-.1-.2-.3-.2-.5-.2h-.5c-.2 0-.5.1-.7.3-.7.7-1 1.6-.9 2.6.2 1.8 1.3 3.6 2.7 5 1.4 1.4 3.2 2.5 5 2.7 1 .1 1.9-.2 2.6-.9.2-.2.3-.5.3-.7v-.5c0-.2 0-.4-.2-.5z"/></svg>
+      </div>
+      <div>
+        <b>Telegram</b>
+        <span>@bluemarket_suporte</span>
+      </div>
+    </div>
+
+    <button class="modal-close" onclick="closeSupport()">Fechar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   CATÁLOGO — edite/adicione contas aqui.
+   Cada conta: id, title, category, price, oldPrice?, desc,
+   images: [urls], specs: {chave: valor}, tag?, hot?
+   ============================================================ */
+const ACCOUNTS = [
+  {
+    id: "conta-01",
+    title: "Conta Level 80 — Skins Raras + Passe",
+    category: "FPS",
+    price: 149.9,
+    oldPrice: 199.9,
+    desc: "Conta bem cuidada, level alto, várias skins raras, passe da temporada completo e moedas disponíveis. Sem restrições ou banimentos.",
+    tag: "Mais vendida",
+    hot: true,
+    images: [
+      "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200&q=80",
+      "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1200&q=80",
+      "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1200&q=80",
+      "https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=1200&q=80"
+    ],
+    specs: { "Nível": "80", "Skins raras": "14", "Passe": "Temporada atual", "Moedas": "2.400", "Vinculação": "Alterável" }
+  },
+  {
+    id: "conta-02",
+    title: "Conta Starter — Rara Completa",
+    category: "RPG",
+    price: 89.9,
+    desc: "Conta iniciante com inventário completo de itens raros, personagens evoluídos e missões principais concluídas.",
+    tag: "Oferta",
+    images: [
+      "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=1200&q=80",
+      "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1200&q=80",
+      "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=1200&q=80"
+    ],
+    specs: { "Nível": "45", "Itens raros": "22", "Missões": "100% base", "Cristais": "8.100", "Vinculação": "Alterável" }
+  },
+  {
+    id: "conta-03",
+    title: "Conta Premium — Coleção Completa",
+    category: "Coleção",
+    price: 299.9,
+    oldPrice: 349.9,
+    desc: "Coleção premium com todos os personagens desbloqueados, eventos antigos e exclusivos de temporada.",
+    tag: "Premium",
+    hot: true,
+    images: [
+      "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1200&q=80",
+      "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200&q=80",
+      "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1200&q=80",
+      "https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=1200&q=80"
+    ],
+    specs: { "Nível": "120", "Personagens": "Todos", "Exclusivos": "18", "Eventos": "12 completos", "Vinculação": "Alterável" }
+  },
+  {
+    id: "conta-04",
+    title: "Conta PvP — Rank Alto",
+    category: "PvP",
+    price: 129.9,
+    desc: "Conta focada em PvP com rank alto, armas desbloqueadas e histórico competitivo limpo.",
+    images: [
+      "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=1200&q=80",
+      "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=1200&q=80",
+      "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200&q=80"
+    ],
+    specs: { "Rank": "Diamante II", "Armas": "38", "K/D": "2.4", "Partidas": "1.920", "Vinculação": "Alterável" }
+  },
+  {
+    id: "conta-05",
+    title: "Conta Casual — Pronta para jogar",
+    category: "Casual",
+    price: 49.9,
+    desc: "Conta leve, ideal para começar, com progresso inicial e alguns itens cosméticos.",
+    images: [
+      "https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=1200&q=80",
+      "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1200&q=80",
+      "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1200&q=80"
+    ],
+    specs: { "Nível": "18", "Cosméticos": "9", "Moedas": "650", "Vinculação": "Alterável" }
+  },
+  {
+    id: "conta-06",
+    title: "Conta Full — Todos os DLCs",
+    category: "Coleção",
+    price: 219.9,
+    desc: "Conta com todos os DLCs, temporadas anteriores completas e bônus de pré-venda.",
+    tag: "Top",
+    hot: true,
+    images: [
+      "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1200&q=80",
+      "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200&q=80",
+      "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=1200&q=80",
+      "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1200&q=80"
+    ],
+    specs: { "DLCs": "Todos", "Temporadas": "1–6", "Bônus": "Pré-venda", "Nível": "95", "Vinculação": "Alterável" }
+  }
+];
+
+/* ============================================================
+   ESTADO
+   ============================================================ */
+let currentCategory = "Todos";
+let currentSearch = "";
+let currentAccount = null;
+
+const el = id => document.getElementById(id);
+const grid = el("grid");
+const chips = el("chips");
+const searchInput = el("searchInput");
+const catalogView = el("catalogView");
+const detailView = el("detailView");
+
+const fmtBRL = v => "R$ " + v.toFixed(2).replace(".", ",");
+
+/* ============================================================
+   CATEGORIAS
+   ============================================================ */
+function buildChips() {
+  const cats = ["Todos", ...new Set(ACCOUNTS.map(a => a.category))];
+  chips.innerHTML = "";
+  cats.forEach(cat => {
+    const b = document.createElement("button");
+    b.className = "chip" + (cat === currentCategory ? " active" : "");
+    b.textContent = cat;
+    b.onclick = () => {
+      currentCategory = cat;
+      buildChips();
+      renderGrid();
+    };
+    chips.appendChild(b);
+  });
+}
+
+/* ============================================================
+   GRID
+   ============================================================ */
+function renderGrid() {
+  const q = currentSearch.toLowerCase().trim();
+  const list = ACCOUNTS.filter(a => {
+    const okCat = currentCategory === "Todos" || a.category === currentCategory;
+    const okQ = !q || (a.title + " " + a.category + " " + a.desc).toLowerCase().includes(q);
+    return okCat && okQ;
+  });
+
+  grid.innerHTML = "";
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty"><b>Nada encontrado</b>tente outra busca ou categoria.</div>`;
+    return;
+  }
+
+  list.forEach(a => {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-thumb">
+        <img src="${a.images[0]}" alt="${a.title}" loading="lazy">
+        ${a.tag ? `<span class="tag ${a.hot ? "hot" : ""}">${a.tag}</span>` : ""}
+        <button class="fav" title="Favoritar">♡</button>
+      </div>
+      <div class="card-body">
+        <div class="card-cat">${a.category}</div>
+        <h3 class="card-title">${a.title}</h3>
+        <p class="card-desc">${a.desc}</p>
+        <div class="card-foot">
+          <div>
+            <div class="price">${fmtBRL(a.price)}</div>
+            ${a.oldPrice ? `<small style="color:var(--muted);text-decoration:line-through">${fmtBRL(a.oldPrice)}</small>` : ""}
+          </div>
+          <button class="btn">Ver conta</button>
+        </div>
+      </div>
+    `;
+    card.onclick = e => {
+      if (e.target.closest(".fav")) {
+        e.stopPropagation();
+        e.target.classList.toggle("on");
+        e.target.textContent = e.target.classList.contains("on") ? "♥" : "♡";
+        return;
+      }
+      openAccount(a.id);
+    };
+    grid.appendChild(card);
+  });
+}
+
+/* ============================================================
+   DETALHE
+   ============================================================ */
+function openAccount(id) {
+  const a = ACCOUNTS.find(x => x.id === id);
+  if (!a) return;
+  currentAccount = a;
+
+  el("detailMainImg").src = a.images[0];
+  el("detailCat").textContent = a.category;
+  el("detailTitle").textContent = a.title;
+  el("detailPrice").innerHTML = fmtBRL(a.price) + (a.oldPrice ? ` <small style="text-decoration:line-through">${fmtBRL(a.oldPrice)}</small>` : "");
+  el("detailDesc").textContent = a.desc;
+
+  const specs = el("detailSpecs");
+  specs.innerHTML = "";
+  Object.entries(a.specs || {}).forEach(([k, v]) => {
+    const d = document.createElement("div");
+    d.className = "spec";
+    d.innerHTML = `<span>${k}</span><b>${v}</b>`;
+    specs.appendChild(d);
+  });
+
+  const thumbs = el("detailThumbs");
+  thumbs.innerHTML = "";
+  a.images.forEach((src, i) => {
+    const img = document.createElement("img");
+    img.src = src;
+    if (i === 0) img.classList.add("active");
+    img.onclick = () => {
+      el("detailMainImg").style.animation = "none";
+      el("detailMainImg").offsetHeight;
+      el("detailMainImg").style.animation = "";
+      el("detailMainImg").src = src;
+      thumbs.querySelectorAll("img").forEach(x => x.classList.remove("active"));
+      img.classList.add("active");
+    };
+    thumbs.appendChild(img);
+  });
+
+  catalogView.style.display = "none";
+  detailView.classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showCatalog() {
+  detailView.classList.remove("active");
+  catalogView.style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ============================================================
+   BUSCA
+   ============================================================ */
+searchInput.addEventListener("input", e => {
+  currentSearch = e.target.value;
+  renderGrid();
+});
+
+/* ============================================================
+   SUPORTE
+   ============================================================ */
+function openSupport() { el("supportModal").classList.add("open"); }
+function closeSupport() { el("supportModal").classList.remove("open"); }
+el("supportModal").addEventListener("click", e => {
+  if (e.target === el("supportModal")) closeSupport();
+});
+
+function copyContact(text) {
+  if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+  toast("Copiado: " + text);
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let toastTimer;
+function toast(msg) {
+  const t = el("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+el("statCount").textContent = ACCOUNTS.length;
+buildChips();
+renderGrid();
+</script>
+</body>
+</html>
