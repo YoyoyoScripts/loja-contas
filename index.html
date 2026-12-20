@@ -3,29 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BlueMarket — Loja de Contas</title>
+<title>BloxVendas — Contas Blox Fruits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #08050d;
-    --bg-2: #0e0817;
-    --panel: rgba(18, 10, 28, .82);
-    --panel-2: rgba(24, 13, 36, .78);
+    --bg: #07040c;
+    --panel: rgba(19, 10, 30, .84);
+    --panel-2: rgba(28, 14, 44, .82);
     --line: rgba(255, 255, 255, .10);
-    --line-red: rgba(255, 50, 70, .55);
+    --line-red: rgba(255, 46, 70, .55);
+    --line-pine: rgba(72, 199, 116, .45);
 
     --red: #ff2d46;
-    --red-2: #ff5269;
-    --red-soft: rgba(255, 45, 70, .16);
+    --red-2: #ff5c72;
+    --red-soft: rgba(255, 45, 70, .14);
     --purple: #8b4dff;
-    --purple-soft: rgba(139, 77, 255, .16);
+    --purple-2: #b07aff;
+
+    --pine: #2fb45f;
+    --pine-soft: rgba(47, 180, 95, .14);
+    --gold: #f2c46d;
 
     --text: #ffffff;
-    --muted: #9d93ae;
+    --muted: #9c93ac;
     --ok: #58ffb2;
 
-    --radius: 16px;
-    --shadow: 0 24px 60px rgba(0, 0, 0, .75);
-    --font: 'Segoe UI', Roboto, Inter, system-ui, -apple-system, sans-serif;
+    --font: 'Plus Jakarta Sans', 'Segoe UI', Roboto, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --shadow: 0 24px 64px rgba(0, 0, 0, .75);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { min-height: 100%; }
@@ -35,17 +42,13 @@
     background: var(--bg);
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
-  }
-
-  /* grade técnica sutil no fundo (igual à vibe da referência) */
-  body {
     background-image:
-      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
     background-size: 44px 44px;
   }
 
-  /* imagem de fundo com opacidade + véu escuro */
+  /* imagem de fundo com opacidade */
   body::before {
     content: "";
     position: fixed; inset: 0;
@@ -54,51 +57,70 @@
     background-position: center;
     opacity: var(--bg-opacity);
     filter: saturate(1.1) contrast(1.05);
-    z-index: -2;
+    z-index: -3;
     pointer-events: none;
   }
+  /* véu escuro + brilho natalino */
   body::after {
     content: "";
     position: fixed; inset: 0;
     background:
-      radial-gradient(900px 460px at 20% 0%, rgba(139, 77, 255, .28), transparent 60%),
-      radial-gradient(820px 420px at 85% 5%, rgba(255, 45, 70, .22), transparent 60%),
-      linear-gradient(180deg, rgba(8, 5, 13, .60), rgba(8, 5, 13, .92));
-    z-index: -1;
+      radial-gradient(900px 460px at 18% -5%, rgba(139, 77, 255, .30), transparent 60%),
+      radial-gradient(820px 420px at 85% 0%, rgba(255, 45, 70, .22), transparent 60%),
+      radial-gradient(700px 380px at 50% 110%, rgba(47, 180, 95, .14), transparent 60%),
+      linear-gradient(180deg, rgba(7, 4, 12, .62), rgba(7, 4, 12, .93));
+    z-index: -2;
     pointer-events: none;
   }
 
   a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; }
+
+  /* ================= NEVE SUTIL (NATAL) ================= */
+  .snow {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    overflow: hidden;
+  }
+  .snow span {
+    position: absolute; top: -10px;
+    width: 4px; height: 4px; border-radius: 50%;
+    background: rgba(255,255,255,.55);
+    box-shadow: 0 0 6px rgba(255,255,255,.45);
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) translateX(30px); opacity: 0; }
+  }
 
   /* ================= TOPBAR ================= */
   .topbar {
     position: sticky; top: 0; z-index: 50;
-    display: flex; align-items: center; gap: 18px;
-    padding: 12px 26px;
-    background: rgba(10, 6, 16, .82);
+    display: flex; align-items: center; gap: 16px;
+    padding: 12px 24px;
+    background: rgba(9, 5, 15, .84);
     border-bottom: 1px solid var(--line);
-    backdrop-filter: blur(16px);
+    backdrop-filter: blur(18px);
   }
   .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; flex: 0 0 auto; }
   .brand-dot {
-    width: 38px; height: 38px; border-radius: 12px;
-    background: linear-gradient(135deg, #2a0a16, #6d1528);
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, #2c0814, #7a152b);
     border: 1px solid var(--line-red);
-    display: grid; place-items: center; font-weight: 800; color: #fff;
-    box-shadow: 0 0 18px rgba(255, 45, 70, .35);
+    display: grid; place-items: center; color: #fff;
+    box-shadow: 0 0 20px rgba(255, 45, 70, .35);
   }
-  .brand-text b { display: block; font-size: 17px; font-weight: 800; letter-spacing: .2px; }
+  .brand-dot svg { width: 22px; height: 22px; fill: currentColor; }
+  .brand-text b { display: block; font-size: 18px; font-weight: 800; letter-spacing: .2px; }
   .brand-text span { font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); }
 
   .top-search {
-    flex: 1 1 auto; max-width: 620px; display: flex; align-items: center; gap: 10px;
-    padding: 11px 18px; border-radius: 12px;
+    flex: 1 1 auto; max-width: 560px; display: flex; align-items: center; gap: 10px;
+    padding: 11px 16px; border-radius: 12px;
     background: rgba(255,255,255,.045);
     border: 1px solid var(--line);
     transition: .2s;
   }
   .top-search:focus-within { border-color: var(--line-red); box-shadow: 0 0 0 3px rgba(255,45,70,.12); }
-  .top-search svg { flex: 0 0 auto; }
   .top-search input {
     flex: 1; background: transparent; border: 0; outline: 0;
     color: #fff; font-size: 14px; font-family: inherit;
@@ -106,41 +128,71 @@
   .top-search input::placeholder { color: var(--muted); }
 
   .top-right { display: flex; align-items: center; gap: 10px; margin-left: auto; flex: 0 0 auto; }
+
+  .icon-btn {
+    position: relative;
+    width: 42px; height: 42px; border-radius: 12px;
+    background: rgba(255,255,255,.045); border: 1px solid var(--line);
+    color: #fff; cursor: pointer; display: grid; place-items: center;
+    transition: .18s;
+  }
+  .icon-btn:hover { border-color: var(--line-red); background: var(--red-soft); }
+  .icon-btn svg { width: 19px; height: 19px; fill: currentColor; }
+  .icon-btn .badge {
+    position: absolute; top: -4px; right: -4px;
+    min-width: 18px; height: 18px; padding: 0 5px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--red), var(--red-2));
+    color: #fff; font-size: 10px; font-weight: 800;
+    display: grid; place-items: center;
+    border: 2px solid #0a0611;
+  }
   .pill-btn {
     display: inline-flex; align-items: center; gap: 8px;
     padding: 10px 16px; border-radius: 12px;
     background: rgba(255,255,255,.045); border: 1px solid var(--line);
-    color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
-    transition: .18s; font-family: inherit;
+    color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: .18s;
   }
   .pill-btn:hover { border-color: var(--line-red); background: var(--red-soft); }
   .pill-btn.primary {
     background: linear-gradient(135deg, var(--red), var(--red-2));
-    border-color: transparent; color: #fff;
-    box-shadow: 0 10px 26px rgba(255, 45, 70, .45);
+    border-color: transparent;
+    box-shadow: 0 10px 26px rgba(255, 45, 70, .42);
   }
   .pill-btn.primary:hover { filter: brightness(1.07); }
 
-  /* ================= BANNER DO CATÁLOGO ================= */
-  .wrap { max-width: 1280px; margin: 0 auto; padding: 18px 26px 130px; }
+  /* ================= WRAP ================= */
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 18px 24px 140px; }
 
+  /* ================= BANNER ================= */
   .catalog-banner {
     display: flex; align-items: center; gap: 18px;
-    padding: 18px 22px;
+    padding: 20px 22px;
     border-radius: 18px;
-    background: linear-gradient(90deg, rgba(14, 9, 22, .92), rgba(22, 12, 34, .88));
+    background: linear-gradient(90deg, rgba(14, 9, 22, .92), rgba(24, 12, 38, .88));
     border: 1px solid var(--line);
     box-shadow: var(--shadow);
-    margin-bottom: 18px;
+    margin-bottom: 16px;
+    position: relative; overflow: hidden;
+  }
+  .catalog-banner::after {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(300px 120px at 95% 0%, rgba(47,180,95,.18), transparent 60%),
+      radial-gradient(280px 120px at 5% 100%, rgba(255,45,70,.18), transparent 60%);
+    pointer-events: none;
   }
   .banner-thumb {
-    width: 62px; height: 62px; border-radius: 14px; flex: 0 0 auto;
+    width: 66px; height: 66px; border-radius: 14px; flex: 0 0 auto;
     background: radial-gradient(circle at 30% 25%, #ff3d5c, #4b0a1e 70%);
     border: 1px solid var(--line-red);
-    display: grid; place-items: center; font-size: 28px;
-    box-shadow: 0 0 24px rgba(255, 45, 70, .35);
+    display: grid; place-items: center;
+    box-shadow: 0 0 26px rgba(255, 45, 70, .35);
   }
-  .banner-text { display: flex; flex-direction: column; gap: 5px; }
+  .banner-thumb svg { width: 34px; height: 34px; fill: #fff; }
+  .banner-text { display: flex; flex-direction: column; gap: 5px; position: relative; z-index: 1; }
   .banner-eyebrow {
     display: inline-flex; align-items: center; gap: 7px;
     font-size: 10.5px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
@@ -150,19 +202,16 @@
   .banner-title { font-size: clamp(22px, 2.6vw, 32px); font-weight: 800; letter-spacing: -.4px; }
   .banner-meta { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
   .banner-meta span { display: inline-flex; align-items: center; gap: 6px; }
+  .banner-meta svg { width: 13px; height: 13px; fill: var(--muted); }
 
   /* ================= CHIPS ================= */
-  .chips-row {
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    margin-bottom: 22px;
-  }
+  .chips-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
   .chip {
     padding: 10px 18px; border-radius: 12px;
-    font-size: 12.5px; font-weight: 700; letter-spacing: .4px;
+    font-size: 12px; font-weight: 800; letter-spacing: .5px;
     color: #cfc6dd; background: rgba(255,255,255,.035);
     border: 1px solid var(--line); cursor: pointer;
-    transition: .18s; font-family: inherit;
-    text-transform: uppercase;
+    transition: .18s; text-transform: uppercase;
   }
   .chip:hover { color: #fff; border-color: var(--line-red); }
   .chip.active {
@@ -171,10 +220,10 @@
     box-shadow: 0 8px 22px rgba(255, 45, 70, .4);
   }
 
-  /* ================= SEÇÕES + GRID ================= */
+  /* ================= SECTIONS ================= */
   .section-head {
     display: flex; align-items: center; gap: 16px;
-    margin: 34px 0 18px;
+    margin: 30px 0 16px;
   }
   .section-head::before, .section-head::after {
     content: ""; height: 1px; flex: 1;
@@ -184,9 +233,14 @@
     padding: 8px 18px; border-radius: 999px;
     border: 1px solid var(--line-red);
     background: rgba(255, 45, 70, .10);
-    color: #ffd7dc; font-size: 11.5px; font-weight: 800;
+    color: #ffd7dc; font-size: 11px; font-weight: 800;
     letter-spacing: 1.4px; text-transform: uppercase;
     white-space: nowrap;
+  }
+  .section-sub {
+    text-align: center; color: var(--muted); font-size: 12.5px;
+    margin: -6px 0 18px; max-width: 760px; margin-left: auto; margin-right: auto;
+    line-height: 1.6;
   }
 
   .grid {
@@ -207,10 +261,7 @@
     border-color: var(--line-red);
     box-shadow: 0 22px 46px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 45, 70, .3);
   }
-  .card-thumb {
-    position: relative; aspect-ratio: 16 / 10; overflow: hidden;
-    background: #1a0d26;
-  }
+  .card-thumb { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #1a0d26; }
   .card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .45s ease; }
   .card:hover .card-thumb img { transform: scale(1.06); }
   .tag {
@@ -220,7 +271,7 @@
     background: linear-gradient(135deg, var(--red), var(--red-2)); color: #fff;
     box-shadow: 0 6px 16px rgba(255, 45, 70, .45);
   }
-  .tag.hot { background: linear-gradient(135deg, #ffb84d, var(--red)); color: #26060b; }
+  .tag.pine { background: linear-gradient(135deg, #2fb45f, #6fe0a0); color: #062812; }
   .fav {
     position: absolute; top: 8px; right: 8px;
     width: 30px; height: 30px; border-radius: 9px;
@@ -239,13 +290,14 @@
   .price small { font-size: 11px; color: var(--muted); text-decoration: line-through; margin-left: 5px; font-weight: 500; }
   .btn {
     padding: 9px 14px; border-radius: 10px; border: 0; cursor: pointer;
-    font-family: inherit; font-size: 12px; font-weight: 700; color: #fff;
+    font-size: 12px; font-weight: 800; color: #fff;
     background: linear-gradient(135deg, var(--red), var(--red-2));
     transition: .18s; box-shadow: 0 8px 18px rgba(255, 45, 70, .35);
   }
   .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
   .btn.ghost { background: transparent; color: #fff; border: 1px solid var(--line); box-shadow: none; }
   .btn.ghost:hover { border-color: var(--line-red); }
+  .btn.pine { background: linear-gradient(135deg, #2fb45f, #62d88d); color: #062812; box-shadow: 0 8px 18px rgba(47,180,95,.35); }
 
   /* ================= DETALHE ================= */
   .detail-view { display: none; }
@@ -257,12 +309,11 @@
     margin-bottom: 16px; padding: 9px 14px;
     border-radius: 10px; border: 1px solid var(--line);
     background: rgba(255,255,255,.04); color: var(--muted);
-    font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
-    transition: .18s;
+    font-size: 12.5px; font-weight: 700; cursor: pointer; transition: .18s;
   }
   .back-link:hover { color: #fff; border-color: var(--line-red); }
 
-  .detail-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 22px; }
+  .detail-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 22px; }
   @media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }
 
   .gallery {
@@ -290,7 +341,7 @@
   .info-title { font-size: 24px; line-height: 1.2; letter-spacing: -.3px; }
   .info-price { font-size: 30px; font-weight: 800; }
   .info-price small { font-size: 13px; color: var(--muted); text-decoration: line-through; font-weight: 500; margin-left: 6px; }
-  .info-desc { color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+  .info-desc { color: #d6cfe4; font-size: 13.5px; line-height: 1.7; white-space: pre-line; }
 
   .spec-list { display: grid; gap: 8px; }
   .spec {
@@ -314,67 +365,136 @@
   }
   .trust i { width: 5px; height: 5px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
 
-  /* ================= SUPORTE ================= */
-  .support-fab {
+  /* ================= CHAT FAB ================= */
+  .chat-fab {
     position: fixed; right: 24px; bottom: 24px; z-index: 60;
-    width: 60px; height: 60px; border-radius: 50%; border: 0; cursor: pointer;
+    width: 62px; height: 62px; border-radius: 50%; border: 0; cursor: pointer;
     background: linear-gradient(135deg, var(--red), var(--red-2));
     box-shadow: 0 14px 34px rgba(255, 45, 70, .55);
     display: grid; place-items: center; color: #fff;
     animation: pulse 2.4s infinite; transition: transform .18s;
   }
-  .support-fab:hover { transform: scale(1.08); }
-  .support-fab svg { width: 25px; height: 25px; fill: currentColor; }
+  .chat-fab:hover { transform: scale(1.08); }
+  .chat-fab svg { width: 26px; height: 26px; fill: currentColor; }
   @keyframes pulse {
     0% { box-shadow: 0 14px 34px rgba(255,45,70,.55), 0 0 0 0 rgba(255,82,105,.45); }
     70% { box-shadow: 0 14px 34px rgba(255,45,70,.55), 0 0 0 18px rgba(255,82,105,0); }
     100% { box-shadow: 0 14px 34px rgba(255,45,70,.55), 0 0 0 0 rgba(255,82,105,0); }
   }
-  .support-label {
-    position: fixed; right: 96px; bottom: 42px; z-index: 59;
+  .chat-label {
+    position: fixed; right: 98px; bottom: 42px; z-index: 59;
     padding: 8px 14px; border-radius: 10px;
     background: rgba(14, 9, 22, .95); border: 1px solid var(--line-red);
     color: #fff; font-size: 12px; font-weight: 700;
     opacity: 0; transform: translateX(8px); transition: .2s; pointer-events: none;
   }
-  .support-fab:hover + .support-label, .support-fab:focus + .support-label { opacity: 1; transform: none; }
+  .chat-fab:hover + .chat-label, .chat-fab:focus + .chat-label { opacity: 1; transform: none; }
 
-  /* ================= MODAL ================= */
+  /* ================= MODAIS ================= */
   .modal-backdrop {
     position: fixed; inset: 0; z-index: 80; display: none;
-    background: rgba(3, 1, 6, .8); backdrop-filter: blur(6px);
+    background: rgba(3, 1, 6, .82); backdrop-filter: blur(8px);
     align-items: center; justify-content: center; padding: 20px;
   }
   .modal-backdrop.open { display: flex; animation: fadeIn .2s ease; }
   .modal {
-    width: 100%; max-width: 410px; border-radius: 18px; padding: 24px;
+    width: 100%; max-width: 440px; border-radius: 18px; padding: 24px;
     background: linear-gradient(180deg, #1a0f28, #0c0614);
     border: 1px solid var(--line-red); box-shadow: var(--shadow);
     animation: fadeUp .25s cubic-bezier(.2,.8,.2,1);
+    max-height: 90vh; overflow-y: auto;
   }
+  .modal.wide { max-width: 520px; }
   .modal h3 { font-size: 19px; margin-bottom: 6px; }
   .modal p { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
-  .contact-box {
-    display: flex; align-items: center; gap: 12px;
-    padding: 13px 15px; border-radius: 12px;
+
+  /* chat */
+  .chat-log {
+    height: 260px; overflow-y: auto;
+    padding: 12px; border-radius: 12px;
+    background: rgba(255,255,255,.03); border: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
+  }
+  .msg {
+    max-width: 82%; padding: 9px 12px; border-radius: 12px;
+    font-size: 12.5px; line-height: 1.45;
+  }
+  .msg.agent { align-self: flex-start; background: rgba(255,255,255,.06); border: 1px solid var(--line); }
+  .msg.user  { align-self: flex-end; background: linear-gradient(135deg, var(--red), var(--red-2)); color: #fff; }
+  .chat-input-row { display: flex; gap: 8px; }
+  .chat-input-row input {
+    flex: 1; padding: 11px 14px; border-radius: 10px;
     background: rgba(255,255,255,.04); border: 1px solid var(--line);
-    margin-bottom: 10px; cursor: pointer; transition: .18s;
+    color: #fff; font-size: 13px; outline: 0;
   }
-  .contact-box:hover { border-color: var(--line-red); background: var(--red-soft); }
-  .contact-box .ic {
-    width: 36px; height: 36px; border-radius: 10px;
-    background: linear-gradient(135deg, var(--red), var(--red-2));
-    display: grid; place-items: center; color: #fff; flex: 0 0 auto;
+  .chat-input-row input:focus { border-color: var(--line-red); }
+
+  /* login */
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 6px; letter-spacing: .4px; }
+  .field input {
+    width: 100%; padding: 12px 14px; border-radius: 10px;
+    background: rgba(255,255,255,.04); border: 1px solid var(--line);
+    color: #fff; font-size: 13.5px; outline: 0;
   }
-  .contact-box .ic svg { width: 18px; height: 18px; fill: currentColor; }
-  .contact-box b { display: block; font-size: 13.5px; }
-  .contact-box span { font-size: 12px; color: var(--muted); }
+  .field input:focus { border-color: var(--line-red); }
   .modal-close {
     width: 100%; margin-top: 8px; padding: 11px; border-radius: 10px;
     border: 1px solid var(--line); background: transparent; color: var(--muted);
-    font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    font-size: 12.5px; font-weight: 700; cursor: pointer;
   }
   .modal-close:hover { color: #fff; border-color: var(--line-red); }
+
+  /* notificações */
+  .notif-list { display: grid; gap: 8px; }
+  .notif-item {
+    padding: 12px 14px; border-radius: 12px;
+    background: rgba(255,255,255,.035); border: 1px solid var(--line);
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .notif-item .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex: 0 0 auto; }
+  .notif-item b { display: block; font-size: 13px; margin-bottom: 2px; }
+  .notif-item span { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  /* PIX */
+  .pix-box {
+    display: grid; grid-template-columns: 1fr; gap: 14px;
+    text-align: center;
+  }
+  .pix-qr {
+    width: 200px; height: 200px; margin: 0 auto;
+    border-radius: 14px; padding: 10px;
+    background: #fff;
+    display: grid; place-items: center;
+  }
+  .pix-qr canvas { width: 100%; height: 100%; image-rendering: pixelated; }
+  .pix-code {
+    display: flex; gap: 8px; align-items: stretch;
+  }
+  .pix-code input {
+    flex: 1; padding: 11px 12px; border-radius: 10px;
+    background: rgba(255,255,255,.04); border: 1px solid var(--line);
+    color: #fff; font-family: var(--mono); font-size: 11px; outline: 0;
+  }
+  .pix-steps {
+    text-align: left; font-size: 12px; color: var(--muted);
+    line-height: 1.7; padding: 0; list-style: none;
+  }
+  .pix-steps li { display: flex; gap: 8px; }
+  .pix-steps li::before {
+    content: attr(data-n);
+    width: 18px; height: 18px; border-radius: 50%;
+    background: rgba(255, 45, 70, .18); border: 1px solid var(--line-red);
+    color: #ffd7dc; font-size: 10px; font-weight: 800;
+    display: grid; place-items: center; flex: 0 0 auto; margin-top: 2px;
+  }
+  .pix-total {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 14px; border-radius: 12px;
+    background: rgba(47, 180, 95, .10); border: 1px solid var(--line-pine);
+  }
+  .pix-total span { font-size: 12px; color: var(--muted); }
+  .pix-total b { font-size: 19px; }
 
   /* ================= EXTRAS ================= */
   .empty { grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--muted); }
@@ -397,41 +517,47 @@
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-  @media (max-width: 720px) {
-    .topbar { flex-wrap: wrap; padding: 12px 16px; gap: 10px; }
+  @media (max-width: 760px) {
+    .topbar { flex-wrap: wrap; padding: 12px 14px; gap: 10px; }
     .top-search { order: 3; flex-basis: 100%; max-width: none; }
-    .wrap { padding: 14px 16px 110px; }
+    .wrap { padding: 14px 14px 120px; }
     .catalog-banner { flex-direction: column; align-items: flex-start; }
-    .support-fab { right: 16px; bottom: 16px; width: 54px; height: 54px; }
-    .support-label { display: none; }
+    .chat-fab { right: 16px; bottom: 16px; width: 56px; height: 56px; }
+    .chat-label { display: none; }
+    .pill-btn span { display: none; }
   }
 </style>
 </head>
 <body>
 
+<!-- neve natalina -->
+<div class="snow" id="snow"></div>
+
 <!-- ================= TOPBAR ================= -->
 <header class="topbar">
   <div class="brand" onclick="showCatalog()">
-    <div class="brand-dot" id="brandInitial">B</div>
+    <div class="brand-dot">
+      <svg viewBox="0 0 24 24"><path d="M12 2l2.6 5.3 5.9.9-4.2 4.1 1 5.9L12 15.4 6.7 18.2l1-5.9L3.5 8.2l5.9-.9L12 2z"/></svg>
+    </div>
     <div class="brand-text">
-      <b id="brandName">BlueMarket</b>
-      <span id="brandSub">Contas verificadas</span>
+      <b>BloxVendas</b>
+      <span>Contas Blox Fruits</span>
     </div>
   </div>
 
   <div class="top-search">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9d93ae" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-    <input id="searchInput" type="text" placeholder="Buscar conta, jogo ou categoria...">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9c93ac" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    <input id="searchInput" type="text" placeholder="Buscar fruta, conta, nível...">
   </div>
 
   <div class="top-right">
-    <button class="pill-btn" onclick="openSupport()">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
-      Suporte
+    <button class="icon-btn" title="Notificações" onclick="openNotif()">
+      <svg viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22zm7-7v-5a7 7 0 1 0-14 0v5l-2 2v1h18v-1l-2-2z"/></svg>
+      <span class="badge">3</span>
     </button>
-    <button class="pill-btn primary" onclick="openSupport()">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4h-2l-1 3v2c0 5 4 9 9 9h2l3-1v-2l-3-1-1 2c-2.8-1.2-5.1-3.8-6-6.5l2-1-1-3z"/></svg>
-      Comprar
+    <button class="pill-btn" onclick="openLogin()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.7-8 6v2h16v-2c0-3.3-3.6-6-8-6z"/></svg>
+      <span>Entrar</span>
     </button>
   </div>
 </header>
@@ -441,25 +567,41 @@
   <!-- ================= CATÁLOGO ================= -->
   <section id="catalogView">
     <div class="catalog-banner">
-      <div class="banner-thumb">🕹️</div>
+      <div class="banner-thumb">
+        <svg viewBox="0 0 24 24"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>
+      </div>
       <div class="banner-text">
-        <div class="banner-eyebrow"><i></i> Catálogo BlueMarket</div>
-        <div class="banner-title" id="heroTitle">Contas selecionadas</div>
+        <div class="banner-eyebrow"><i></i> Catálogo BloxVendas</div>
+        <div class="banner-title" id="heroTitle">Contas de Blox Fruits</div>
         <div class="banner-meta">
-          <span>⚡ Entrega rápida</span>
-          <span>🛡️ Compra segura</span>
-          <span>💬 Suporte 24h</span>
+          <span><svg viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg> Entrega rápida</span>
+          <span><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.4 9.4-8 10-4.6-.6-8-5-8-10V6l8-4z"/></svg> Compra protegida</span>
+          <span><svg viewBox="0 0 24 24"><path d="M4 4h16v12H7l-3 3V4z"/></svg> Suporte no chat</span>
         </div>
       </div>
     </div>
 
     <div class="chips-row" id="chips"></div>
 
-    <div class="section-head">
-      <div class="section-badge" id="sectionBadge">Todas as contas</div>
-    </div>
+    <!-- Vitrine 1: Mais vendidos -->
+    <div class="section-head"><div class="section-badge">Mais vendidos</div></div>
+    <div class="section-sub">Contas verificadas manualmente pela equipe BloxVendas. Todas entregues com login limpo e e-mail alterável.</div>
+    <div class="grid" id="grid-best"></div>
 
-    <div class="grid" id="grid"></div>
+    <!-- Vitrine 2: Frutas Míticas -->
+    <div class="section-head"><div class="section-badge">Frutas míticas no inventário</div></div>
+    <div class="section-sub">Contas com frutas raras já desbloqueadas no inventário, prontas para uso em PvP, farm e raids.</div>
+    <div class="grid" id="grid-mythic"></div>
+
+    <!-- Vitrine 3: Premium / Full -->
+    <div class="section-head"><div class="section-badge">Premium &amp; Full</div></div>
+    <div class="section-sub">Contas de alto nível com passes, raças, títulos, acessórios e conquistas completas.</div>
+    <div class="grid" id="grid-premium"></div>
+
+    <!-- Vitrine 4: Baratas / Starter -->
+    <div class="section-head"><div class="section-badge">Starter &amp; promoções</div></div>
+    <div class="section-sub">Ideal para começar no Blox Fruits com progresso inicial, frutas básicas e boost de nível.</div>
+    <div class="grid" id="grid-starter"></div>
   </section>
 
   <!-- ================= DETALHE ================= -->
@@ -484,10 +626,10 @@
         <div class="trust-row">
           <div class="trust"><i></i> Verificada</div>
           <div class="trust"><i></i> Entrega imediata</div>
-          <div class="trust"><i></i> Suporte 24h</div>
+          <div class="trust"><i></i> Suporte no chat</div>
         </div>
         <div class="detail-actions">
-          <button class="btn" onclick="openSupport()">Comprar pelo suporte</button>
+          <button class="btn" onclick="openPix(currentAccount)">Comprar via PIX</button>
           <button class="btn ghost" onclick="toast('Conta adicionada aos favoritos')">Favoritar</button>
         </div>
       </aside>
@@ -495,32 +637,103 @@
   </section>
 
   <footer class="foot">
-    <span id="footLeft">BlueMarket — vitrine demonstrativa</span>
-    <span id="footRight">Edite SITE_CONFIG e ACCOUNTS no arquivo</span>
+    <span>BloxVendas — vitrine demonstrativa de contas Blox Fruits</span>
+    <span>Edite SITE_CONFIG e ACCOUNTS no arquivo</span>
   </footer>
 </main>
 
-<button class="support-fab" onclick="openSupport()" aria-label="Suporte">
-  <svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+<!-- ================= CHAT FAB ================= -->
+<button class="chat-fab" onclick="openChat()" aria-label="Abrir chat">
+  <svg viewBox="0 0 24 24"><path d="M4 4h16v12H7l-3 3V4zm3 4v2h10V8H7zm0 4v2h7v-2H7z"/></svg>
 </button>
-<div class="support-label">Falar com o suporte</div>
+<div class="chat-label">Falar no chat</div>
 
-<div class="modal-backdrop" id="supportModal">
+<!-- ================= MODAL: CHAT ================= -->
+<div class="modal-backdrop" id="chatModal">
   <div class="modal">
-    <h3>Suporte BlueMarket</h3>
-    <p>Chame no contato abaixo para comprar, tirar dúvidas ou solicitar a conta. Respondemos rápido.</p>
+    <h3>Chat BloxVendas</h3>
+    <p>Atendimento em tempo real. Envie sua mensagem e a equipe responde em instantes.</p>
+    <div class="chat-log" id="chatLog">
+      <div class="msg agent">Olá! Bem-vindo à BloxVendas. Qual conta você está interessado?</div>
+    </div>
+    <div class="chat-input-row">
+      <input id="chatInput" type="text" placeholder="Digite sua mensagem...">
+      <button class="btn" onclick="sendChat()">Enviar</button>
+    </div>
+    <button class="modal-close" onclick="closeChat()">Fechar</button>
+  </div>
+</div>
 
-    <div class="contact-box" onclick="copyContact(CONTACTS.whatsapp)">
-      <div class="ic"><svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg></div>
-      <div><b>Telefone / WhatsApp</b><span id="contactWhats">+55 11 99999-0000</span></div>
+<!-- ================= MODAL: LOGIN ================= -->
+<div class="modal-backdrop" id="loginModal">
+  <div class="modal">
+    <h3>Entrar na conta</h3>
+    <p>Acesse para acompanhar seus pedidos e conversar no chat.</p>
+    <div class="field">
+      <label>E-mail ou usuário</label>
+      <input id="loginUser" type="text" placeholder="voce@email.com">
+    </div>
+    <div class="field">
+      <label>Senha</label>
+      <input id="loginPass" type="password" placeholder="••••••••">
+    </div>
+    <button class="btn" style="width:100%;padding:12px;" onclick="doLogin()">Entrar</button>
+    <button class="modal-close" onclick="closeLogin()">Cancelar</button>
+  </div>
+</div>
+
+<!-- ================= MODAL: NOTIFICAÇÕES ================= -->
+<div class="modal-backdrop" id="notifModal">
+  <div class="modal">
+    <h3>Notificações</h3>
+    <div class="notif-list">
+      <div class="notif-item">
+        <span class="dot" style="background:var(--ok)"></span>
+        <div><b>Estoque atualizado</b><span>Novas contas de Blox Fruits adicionadas hoje.</span></div>
+      </div>
+      <div class="notif-item">
+        <span class="dot" style="background:var(--red)"></span>
+        <div><b>Promoção de Natal</b><span>Contas com frutas míticas com desconto até 31/12.</span></div>
+      </div>
+      <div class="notif-item">
+        <span class="dot" style="background:var(--purple)"></span>
+        <div><b>Suporte online</b><span>O chat está com atendente disponível agora.</span></div>
+      </div>
+    </div>
+    <button class="modal-close" onclick="closeNotif()">Fechar</button>
+  </div>
+</div>
+
+<!-- ================= MODAL: PIX ================= -->
+<div class="modal-backdrop" id="pixModal">
+  <div class="modal wide">
+    <h3>Pagamento via PIX</h3>
+    <p id="pixDesc">Escaneie o QR Code ou copie o código para pagar no app do seu banco.</p>
+
+    <div class="pix-box">
+      <div class="pix-qr"><canvas id="pixQr" width="25" height="25"></canvas></div>
+
+      <div class="pix-total">
+        <span>Total a pagar</span>
+        <b id="pixTotal">R$ 0,00</b>
+      </div>
+
+      <div class="pix-code">
+        <input id="pixCode" type="text" readonly value="">
+        <button class="btn pine" onclick="copyPix()">Copiar</button>
+      </div>
+
+      <ol class="pix-steps">
+        <li data-n="1">Abra o app do seu banco e escolha <b>PIX</b>.</li>
+        <li data-n="2">Escolha <b>Pagar com QR Code</b> ou <b>PIX Copia e Cola</b>.</li>
+        <li data-n="3">Escaneie o código acima ou cole o código copiado.</li>
+        <li data-n="4">Confirme o valor e finalize o pagamento.</li>
+        <li data-n="5">Envie o comprovante no chat para liberar a conta.</li>
+      </ol>
     </div>
 
-    <div class="contact-box" onclick="copyContact(CONTACTS.telegram)">
-      <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm4.5-5.5c-.2-.1-1.3-.6-1.5-.7-.2-.1-.4-.1-.5.1-.2.2-.6.7-.7.9-.1.1-.3.2-.5.1-1.5-.6-2.7-1.8-3.3-3.3-.1-.2 0-.4.1-.5.2-.2.7-.6.9-.8.1-.2.2-.3.1-.5-.1-.2-.6-1.3-.7-1.5-.1-.2-.3-.2-.5-.2h-.5c-.2 0-.5.1-.7.3-.7.7-1 1.6-.9 2.6.2 1.8 1.3 3.6 2.7 5 1.4 1.4 3.2 2.5 5 2.7 1 .1 1.9-.2 2.6-.9.2-.2.3-.5.3-.7v-.5c0-.2 0-.4-.2-.5z"/></svg></div>
-      <div><b>Telegram</b><span id="contactTg">@bluemarket_suporte</span></div>
-    </div>
-
-    <button class="modal-close" onclick="closeSupport()">Fechar</button>
+    <button class="btn" style="width:100%;margin-top:16px;padding:12px;" onclick="confirmPaid()">Já paguei</button>
+    <button class="modal-close" onclick="closePix()">Cancelar</button>
   </div>
 </div>
 
@@ -529,98 +742,320 @@
 <script>
 /* ============================================================
    CONFIGURAÇÃO RÁPIDA
-   ------------------------------------------------------------
-   backgroundImage: URL direta da imagem (ou "fundo.jpg" local).
-   backgroundOpacity: 0 a 1 (opacidade da foto de fundo).
    ============================================================ */
 const SITE_CONFIG = {
   backgroundImage: "https://amazing-red-fg4jkfbq.edgeone.dev",
-  backgroundOpacity: 0.35,
+  backgroundOpacity: 0.32,
 
-  brandName: "BlueMarket",
-  brandInitial: "B",
-  brandSub: "Contas verificadas",
-  heroTitle: "Contas Blox Fruits",
-  footLeft: "BlueMarket — vitrine demonstrativa",
-  footRight: "Edite SITE_CONFIG e ACCOUNTS no arquivo"
+  brandName: "BloxVendas",
+  heroTitle: "Contas de Blox Fruits",
+
+  // CHAVE PIX da loja (troque pela sua)
+  pixKey: "bloxvendas@pagamentos.com",
+  pixName: "BLOX VENDAS LTDA",
+  pixCity: "SAO PAULO"
 };
 
-const CONTACTS = {
-  whatsapp: "+55 11 99999-0000",
-  telegram: "@bluemarket_suporte"
-};
-
+/* ============================================================
+   CONTAS — edite aqui
+   ============================================================ */
 const ACCOUNTS = [
+  // ---------- MAIS VENDIDOS ----------
   {
-    id: "conta-01",
-    title: "Conta Level 80 — Skins Raras + Passe",
-    category: "FPS",
-    price: 149.9,
-    oldPrice: 199.9,
-    desc: "Conta bem cuidada, level alto, várias skins raras, passe da temporada completo e moedas disponíveis.",
-    tag: "Mais vendida",
-    hot: true,
+    id: "conta-01", shelf: "best",
+    title: "Conta Nível 2450 — Frutas Míticas + Raça Awake",
+    category: "Premium",
+    price: 189.90, oldPrice: 249.90,
+    tag: "Mais vendida", hot: true,
+    short: "Nível alto, frutas míticas no inv e raça despertada.",
+    desc:
+`Conta de Blox Fruits nível 2450, pronta para Sea 3, com inventário organizado e progresso completo nas três ilhas.
+
+O QUE VEM NA CONTA:
+• Nível máximo de grind (2450)
+• Frutas no inventário: Kitsune, Dragon e Portal
+• Raça Cyborg (nível 4 / V4)
+• Haki: Buso nível 5, Ken nível 5 e Observation 100%
+• Espada Cursed Dual Katana desbloqueada
+• Acesso a todas as ilhas e eventos ativos
+• Títulos e acessórios exclusivos de evento
+• Beli e fragmentos em quantidade
+
+COMO É ENTREGUE:
+• Login + senha enviados no chat após confirmação do PIX
+• E-mail original removido ou alterável conforme combinado
+• Suporte para troca de e-mail em até 24h`,
     images: [
-      "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200&q=80",
       "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1200&q=80",
+      "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200&q=80",
       "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1200&q=80"
     ],
-    specs: { "Nível": "80", "Skins raras": "14", "Passe": "Temporada atual", "Moedas": "2.400", "Vinculação": "Alterável" }
+    specs: {
+      "Nível": "2450", "Fruta mítica": "Kitsune", "Raça": "Cyborg V4",
+      "Haki": "Buso 5 / Ken 5", "Ilhas": "Todas liberadas", "E-mail": "Alterável"
+    }
   },
   {
-    id: "conta-02",
-    title: "Conta Starter — Rara Completa",
-    category: "RPG",
-    price: 89.9,
-    desc: "Conta iniciante com inventário completo de itens raros e missões principais concluídas.",
-    tag: "Oferta",
+    id: "conta-02", shelf: "best",
+    title: "Conta Nível 1800 — Dragon + Portal + V4",
+    category: "Intermediária",
+    price: 129.90,
+    tag: "Popular",
+    short: "Base sólida para PvP e farm com duas míticas.",
+    desc:
+`Conta intermediária de Blox Fruits com foco em PvP e farm rápido. Ideal para quem quer começar direto no conteúdo avançado sem passar pelo grind inicial.
+
+O QUE VEM NA CONTA:
+• Nível 1800
+• Frutas: Dragon e Portal no inventário
+• Raça V3 avançada (falta último estágio do V4)
+• Haki Buso e Ken nível 3
+• Espada Dark Blade e acesso ao Second Sea
+• Beli inicial para comprar upgrades
+
+OBSERVAÇÕES:
+• Conta limpa, sem histórico de ban
+• Entrega em até 10 minutos após pagamento`,
+    images: [
+      "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=1200&q=80",
+      "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=1200&q=80"
+    ],
+    specs: {
+      "Nível": "1800", "Fruta": "Dragon / Portal", "Raça": "V3",
+      "Haki": "Buso 3 / Ken 3", "Ilhas": "Second Sea", "E-mail": "Alterável"
+    }
+  },
+  {
+    id: "conta-03", shelf: "best",
+    title: "Conta Nível 900 — Starter Plus",
+    category: "Starter",
+    price: 59.90, oldPrice: 79.90,
+    tag: "Promoção",
+    short: "Barata e funcional para começar bem.",
+    desc:
+`Conta inicial de Blox Fruits pensada para quem está começando ou quer uma conta secundária. Tem progresso suficiente para pular a parte mais lenta do jogo.
+
+O QUE VEM NA CONTA:
+• Nível 900
+• Frutas comuns e raras no inventário
+• Haki básico desbloqueado
+• Acesso ao Second Sea
+• Beli inicial para upgrades simples`,
+    images: [
+      "https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=1200&q=80",
+      "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1200&q=80"
+    ],
+    specs: {
+      "Nível": "900", "Frutas": "Comuns / raras", "Haki": "Básico",
+      "Ilhas": "Second Sea", "E-mail": "Alterável"
+    }
+  },
+
+  // ---------- FRUTAS MÍTICAS ----------
+  {
+    id: "conta-04", shelf: "mythic",
+    title: "Conta com Kitsune + Leopard no Inventário",
+    category: "Mítica",
+    price: 299.90, oldPrice: 379.90,
+    tag: "Míticas", hot: true,
+    short: "Duas míticas raras na mesma conta.",
+    desc:
+`Conta rara de Blox Fruits com duas das frutas mais cobiçadas do jogo já no inventário, prontas para uso imediato em PvP, raid e farm.
+
+O QUE VEM NA CONTA:
+• Frutas: Kitsune e Leopard
+• Nível 1600
+• Raça V3
+• Haki Buso e Ken nível 2
+• Acesso ao Third Sea em progresso
+• Beli e fragmentos para upar habilidades`,
+    images: [
+      "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200&q=80",
+      "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1200&q=80"
+    ],
+    specs: {
+      "Fruta mítica": "Kitsune + Leopard", "Nível": "1600", "Raça": "V3",
+      "Haki": "Buso 2 / Ken 2", "Ilhas": "Third Sea (progresso)", "E-mail": "Alterável"
+    }
+  },
+  {
+    id: "conta-05", shelf: "mythic",
+    title: "Conta com Dough + Buddha + Shadow",
+    category: "Mítica",
+    price: 219.90,
+    tag: "Combo",
+    short: "Três frutas fortes para qualquer build.",
+    desc:
+`Conta com três frutas muito usadas em builds de PvP e farm, com progresso sólido e inventário limpo.
+
+O QUE VEM NA CONTA:
+• Frutas: Dough, Buddha e Shadow
+• Nível 1400
+• Raça V2
+• Haki Buso e Ken nível 2
+• Acesso ao Second Sea completo`,
     images: [
       "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=1200&q=80",
-      "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1200&q=80",
-      "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=1200&q=80"
+      "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1200&q=80"
     ],
-    specs: { "Nível": "45", "Itens raros": "22", "Missões": "100% base", "Cristais": "8.100", "Vinculação": "Alterável" }
+    specs: {
+      "Frutas": "Dough / Buddha / Shadow", "Nível": "1400", "Raça": "V2",
+      "Haki": "Buso 2 / Ken 2", "Ilhas": "Second Sea", "E-mail": "Alterável"
+    }
   },
+
+  // ---------- PREMIUM / FULL ----------
   {
-    id: "conta-03",
-    title: "Conta Premium — Coleção Completa",
-    category: "Coleção",
-    price: 299.9,
-    oldPrice: 349.9,
-    desc: "Coleção premium com todos os personagens desbloqueados e exclusivos de temporada.",
-    tag: "Premium",
-    hot: true,
+    id: "conta-06", shelf: "premium",
+    title: "Conta Full — Tudo Desbloqueado",
+    category: "Full",
+    price: 449.90, oldPrice: 549.90,
+    tag: "Top", hot: true,
+    short: "Conta completa com raças, frutas, títulos e acessórios.",
+    desc:
+`Conta completa de Blox Fruits para quem quer o pacote máximo sem precisar grindar nada. Inclui raças, frutas, títulos, acessórios e conquistas.
+
+O QUE VEM NA CONTA:
+• Nível 2550
+• Todas as ilhas liberadas (First, Second e Third Sea)
+• Raça Cyborg V4 completa
+• Frutas míticas: Kitsune, Dragon, Leopard e Dough
+• Haki Buso, Ken e Observation no máximo
+• Espadas: Cursed Dual Katana, Dark Blade e Trident
+• Títulos raros e acessórios de evento
+• Beli e fragmentos em quantidade`,
     images: [
       "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1200&q=80",
       "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200&q=80",
       "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1200&q=80"
     ],
-    specs: { "Nível": "120", "Personagens": "Todos", "Exclusivos": "18", "Eventos": "12 completos", "Vinculação": "Alterável" }
+    specs: {
+      "Nível": "2550", "Frutas": "4 míticas", "Raça": "Cyborg V4",
+      "Haki": "Máximo", "Ilhas": "Todas", "E-mail": "Alterável"
+    }
+  },
+  {
+    id: "conta-07", shelf: "premium",
+    title: "Conta Premium — Cyborg V4 + Kitsune",
+    category: "Premium",
+    price: 329.90,
+    tag: "Premium",
+    short: "Raça V4 + fruta mais rara do jogo.",
+    desc:
+`Conta premium focada em PvP de alto nível, com raça Cyborg V4 completa e Kitsune no inventário.
+
+O QUE VEM NA CONTA:
+• Nível 2300
+• Raça Cyborg V4
+• Fruta Kitsune
+• Haki Buso e Ken nível 5
+• Acesso ao Third Sea
+• Títulos de evento`,
+    images: [
+      "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1200&q=80",
+      "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=1200&q=80"
+    ],
+    specs: {
+      "Nível": "2300", "Fruta": "Kitsune", "Raça": "Cyborg V4",
+      "Haki": "Buso 5 / Ken 5", "Ilhas": "Third Sea", "E-mail": "Alterável"
+    }
+  },
+
+  // ---------- STARTER / PROMO ----------
+  {
+    id: "conta-08", shelf: "starter",
+    title: "Conta Iniciante — Nível 500",
+    category: "Starter",
+    price: 29.90,
+    tag: "Barata",
+    short: "Ideal para começar rápido.",
+    desc:
+`Conta simples de Blox Fruits para quem está começando. Progresso inicial e frutas básicas no inventário.
+
+O QUE VEM NA CONTA:
+• Nível 500
+• Frutas básicas
+• Haki inicial
+• Acesso ao First Sea completo`,
+    images: [
+      "https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=1200&q=80"
+    ],
+    specs: {
+      "Nível": "500", "Frutas": "Básicas", "Haki": "Inicial",
+      "Ilhas": "First Sea", "E-mail": "Alterável"
+    }
+  },
+  {
+    id: "conta-09", shelf: "starter",
+    title: "Conta Raça V2 — Pronta para evoluir",
+    category: "Starter",
+    price: 49.90, oldPrice: 69.90,
+    tag: "Oferta",
+    short: "Raça V2 e progresso para o Second Sea.",
+    desc:
+`Conta com raça V2 já desbloqueada e progresso intermediário, pronta para evoluir para V3 e V4.
+
+O QUE VEM NA CONTA:
+• Nível 1000
+• Raça V2
+• Frutas raras no inventário
+• Acesso ao Second Sea
+• Beli para upgrades`,
+    images: [
+      "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1200&q=80"
+    ],
+    specs: {
+      "Nível": "1000", "Raça": "V2", "Frutas": "Raras",
+      "Ilhas": "Second Sea", "E-mail": "Alterável"
+    }
   }
 ];
 
-(function applySiteConfig() {
+/* ============================================================
+   APLICA CONFIG
+   ============================================================ */
+(function applyConfig() {
   document.documentElement.style.setProperty("--bg-img", `url("${SITE_CONFIG.backgroundImage}")`);
   document.documentElement.style.setProperty("--bg-opacity", String(SITE_CONFIG.backgroundOpacity));
-  document.getElementById("brandName").textContent = SITE_CONFIG.brandName;
-  document.getElementById("brandInitial").textContent = SITE_CONFIG.brandInitial;
-  document.getElementById("brandSub").textContent = SITE_CONFIG.brandSub;
   document.getElementById("heroTitle").textContent = SITE_CONFIG.heroTitle;
-  document.getElementById("footLeft").textContent = SITE_CONFIG.footLeft;
-  document.getElementById("footRight").textContent = SITE_CONFIG.footRight;
-  document.getElementById("contactWhats").textContent = CONTACTS.whatsapp;
-  document.getElementById("contactTg").textContent = CONTACTS.telegram;
 })();
 
+/* neve */
+(function buildSnow() {
+  const snow = document.getElementById("snow");
+  for (let i = 0; i < 36; i++) {
+    const s = document.createElement("span");
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.width = s.style.height = (2 + Math.random() * 3) + "px";
+    s.style.animationDuration = (8 + Math.random() * 10) + "s";
+    s.style.animationDelay = (-Math.random() * 10) + "s";
+    s.style.opacity = (0.2 + Math.random() * 0.5).toFixed(2);
+    snow.appendChild(s);
+  }
+})();
+
+/* ============================================================
+   ESTADO + HELPERS
+   ============================================================ */
 let currentCategory = "Todos";
 let currentSearch = "";
-const el = id => document.getElementById(id);
-const grid = el("grid"), chips = el("chips"), searchInput = el("searchInput");
-const catalogView = el("catalogView"), detailView = el("detailView");
-const sectionBadge = el("sectionBadge");
-const fmtBRL = v => "R$ " + v.toFixed(2).replace(".", ",");
+let currentAccount = null;
 
+const el = id => document.getElementById(id);
+const fmtBRL = v => "R$ " + v.toFixed(2).replace(".", ",");
+const gridBest = el("grid-best");
+const gridMythic = el("grid-mythic");
+const gridPremium = el("grid-premium");
+const gridStarter = el("grid-starter");
+const catalogView = el("catalogView");
+const detailView = el("detailView");
+const searchInput = el("searchInput");
+
+/* ============================================================
+   CHIPS
+   ============================================================ */
 function buildChips() {
+  const chips = el("chips");
   const cats = ["Todos", ...new Set(ACCOUNTS.map(a => a.category))];
   chips.innerHTML = "";
   cats.forEach(cat => {
@@ -629,46 +1064,54 @@ function buildChips() {
     b.textContent = cat === "Todos" ? "Tudo" : cat;
     b.onclick = () => {
       currentCategory = cat;
-      sectionBadge.textContent = cat === "Todos" ? "Todas as contas" : cat;
       buildChips();
-      renderGrid();
+      renderAll();
     };
     chips.appendChild(b);
   });
 }
 
-function renderGrid() {
+function filtered(list) {
   const q = currentSearch.toLowerCase().trim();
-  const list = ACCOUNTS.filter(a => {
+  return list.filter(a => {
     const okCat = currentCategory === "Todos" || a.category === currentCategory;
-    const okQ = !q || (a.title + " " + a.category + " " + a.desc).toLowerCase().includes(q);
+    const okQ = !q || (a.title + " " + a.category + " " + a.desc + " " + a.short).toLowerCase().includes(q);
     return okCat && okQ;
   });
+}
 
-  grid.innerHTML = "";
+/* ============================================================
+   CARDS
+   ============================================================ */
+function cardHTML(a) {
+  return `
+    <div class="card-thumb">
+      <img src="${a.images[0]}" alt="${a.title}" loading="lazy">
+      ${a.tag ? `<span class="tag ${a.tag === "Míticas" ? "pine" : ""}">${a.tag}</span>` : ""}
+      <button class="fav" title="Favoritar">♡</button>
+    </div>
+    <div class="card-body">
+      <div class="card-cat">${a.category}</div>
+      <h3 class="card-title">${a.title}</h3>
+      <p class="card-desc">${a.short || a.desc.slice(0, 90)}</p>
+      <div class="card-foot">
+        <div class="price">${fmtBRL(a.price)}${a.oldPrice ? `<small>${fmtBRL(a.oldPrice)}</small>` : ""}</div>
+        <button class="btn">Ver descrição</button>
+      </div>
+    </div>`;
+}
+
+function renderShelf(container, shelfName) {
+  const list = filtered(ACCOUNTS.filter(a => a.shelf === shelfName));
+  container.innerHTML = "";
   if (!list.length) {
-    grid.innerHTML = `<div class="empty"><b>Nada encontrado</b>tente outra busca ou categoria.</div>`;
+    container.innerHTML = `<div class="empty"><b>Nada encontrado</b>tente outra busca ou categoria.</div>`;
     return;
   }
-
   list.forEach(a => {
     const card = document.createElement("article");
     card.className = "card";
-    card.innerHTML = `
-      <div class="card-thumb">
-        <img src="${a.images[0]}" alt="${a.title}" loading="lazy">
-        ${a.tag ? `<span class="tag ${a.hot ? "hot" : ""}">${a.tag}</span>` : ""}
-        <button class="fav" title="Favoritar">♡</button>
-      </div>
-      <div class="card-body">
-        <div class="card-cat">${a.category}</div>
-        <h3 class="card-title">${a.title}</h3>
-        <p class="card-desc">${a.desc}</p>
-        <div class="card-foot">
-          <div class="price">${fmtBRL(a.price)}${a.oldPrice ? `<small>${fmtBRL(a.oldPrice)}</small>` : ""}</div>
-          <button class="btn">Ver conta</button>
-        </div>
-      </div>`;
+    card.innerHTML = cardHTML(a);
     card.onclick = e => {
       if (e.target.closest(".fav")) {
         e.stopPropagation();
@@ -678,13 +1121,25 @@ function renderGrid() {
       }
       openAccount(a.id);
     };
-    grid.appendChild(card);
+    container.appendChild(card);
   });
 }
 
+function renderAll() {
+  renderShelf(gridBest, "best");
+  renderShelf(gridMythic, "mythic");
+  renderShelf(gridPremium, "premium");
+  renderShelf(gridStarter, "starter");
+}
+
+/* ============================================================
+   DETALHE
+   ============================================================ */
 function openAccount(id) {
   const a = ACCOUNTS.find(x => x.id === id);
   if (!a) return;
+  currentAccount = a;
+
   el("detailMainImg").src = a.images[0];
   el("detailCat").textContent = a.category;
   el("detailTitle").textContent = a.title;
@@ -725,24 +1180,152 @@ function showCatalog() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-searchInput.addEventListener("input", e => { currentSearch = e.target.value; renderGrid(); });
-function openSupport() { el("supportModal").classList.add("open"); }
-function closeSupport() { el("supportModal").classList.remove("open"); }
-el("supportModal").addEventListener("click", e => { if (e.target === el("supportModal")) closeSupport(); });
-function copyContact(text) {
-  if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
-  toast("Copiado: " + text);
+/* ============================================================
+   MODAIS
+   ============================================================ */
+function openModal(id) { el(id).classList.add("open"); }
+function closeModal(id) { el(id).classList.remove("open"); }
+
+document.querySelectorAll(".modal-backdrop").forEach(b => {
+  b.addEventListener("click", e => { if (e.target === b) b.classList.remove("open"); });
+});
+
+/* chat */
+function openChat() { openModal("chatModal"); }
+function closeChat() { closeModal("chatModal"); }
+
+function appendMsg(text, who) {
+  const log = el("chatLog");
+  const m = document.createElement("div");
+  m.className = "msg " + who;
+  m.textContent = text;
+  log.appendChild(m);
+  log.scrollTop = log.scrollHeight;
 }
+
+function sendChat() {
+  const input = el("chatInput");
+  const text = input.value.trim();
+  if (!text) return;
+  appendMsg(text, "user");
+  input.value = "";
+  setTimeout(() => {
+    appendMsg("Recebido! Um atendente da BloxVendas vai confirmar os detalhes em instantes.", "agent");
+  }, 700);
+}
+
+el("chatInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") sendChat();
+});
+
+/* login */
+function openLogin() { openModal("loginModal"); }
+function closeLogin() { closeModal("loginModal"); }
+function doLogin() {
+  const u = el("loginUser").value.trim();
+  if (!u) { toast("Digite seu e-mail ou usuário"); return; }
+  closeLogin();
+  toast("Login simulado como " + u);
+}
+
+/* notificações */
+function openNotif() { openModal("notifModal"); }
+function closeNotif() { closeModal("notifModal"); }
+
+/* ============================================================
+   PIX — geração de QR fake + copia e cola
+   ============================================================ */
+function buildPixCode(amount) {
+  const key = SITE_CONFIG.pixKey;
+  const name = SITE_CONFIG.pixName;
+  const city = SITE_CONFIG.pixCity;
+  const txid = "BLOX" + Math.random().toString(36).slice(2, 10).toUpperCase();
+  const valor = amount.toFixed(2);
+  return `00020126360014br.gov.bcb.pix0114${key}5204000053039865406${valor}5802BR59${name.length.toString().padStart(2,"0")}${name}60${city.length.toString().padStart(2,"0")}${city}62070503***6304${txid}`;
+}
+
+function drawFakeQr(canvas, seedText) {
+  const ctx = canvas.getContext("2d");
+  const size = canvas.width;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, size, size);
+
+  let h = 0;
+  for (let i = 0; i < seedText.length; i++) h = (h * 31 + seedText.charCodeAt(i)) >>> 0;
+
+  function rnd() {
+    h ^= h << 13; h ^= h >>> 17; h ^= h << 5; h >>>= 0;
+    return h / 4294967296;
+  }
+
+  const margin = 2;
+  ctx.fillStyle = "#0b0614";
+  for (let y = margin; y < size - margin; y++) {
+    for (let x = margin; x < size - margin; x++) {
+      if (rnd() > 0.52) ctx.fillRect(x, y, 1, 1);
+    }
+  }
+
+  // marcadores de canto
+  function finder(ox, oy) {
+    ctx.fillStyle = "#0b0614";
+    ctx.fillRect(ox, oy, 7, 7);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(ox + 1, oy + 1, 5, 5);
+    ctx.fillStyle = "#0b0614";
+    ctx.fillRect(ox + 2, oy + 2, 3, 3);
+  }
+  finder(2, 2);
+  finder(size - 9, 2);
+  finder(2, size - 9);
+}
+
+function openPix(account) {
+  if (!account) { toast("Selecione uma conta primeiro"); return; }
+  const code = buildPixCode(account.price);
+  el("pixTotal").textContent = fmtBRL(account.price);
+  el("pixCode").value = code;
+  el("pixDesc").textContent = `Pagamento referente à conta: ${account.title}`;
+  drawFakeQr(el("pixQr"), code);
+  openModal("pixModal");
+}
+
+function closePix() { closeModal("pixModal"); }
+
+function copyPix() {
+  const input = el("pixCode");
+  input.select();
+  if (navigator.clipboard) navigator.clipboard.writeText(input.value).catch(() => {});
+  toast("Código PIX copiado");
+}
+
+function confirmPaid() {
+  closePix();
+  openChat();
+  setTimeout(() => {
+    appendMsg("Pagamento marcado como enviado. Envie o comprovante aqui para liberar a conta.", "agent");
+  }, 400);
+}
+
+/* ============================================================
+   TOAST + BUSCA + BOOT
+   ============================================================ */
 let toastTimer;
 function toast(msg) {
   const t = el("toast");
-  t.textContent = msg; t.classList.add("show");
+  t.textContent = msg;
+  t.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
 }
 
+searchInput.addEventListener("input", e => {
+  currentSearch = e.target.value;
+  renderAll();
+});
+
 buildChips();
-renderGrid();
+renderAll();
 </script>
 </body>
 </html>
